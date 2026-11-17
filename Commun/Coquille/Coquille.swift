@@ -44,6 +44,8 @@ final class CoquilleController: UIViewController, WKNavigationDelegate, WKUIDele
     private var vue: WKWebView!
     /// Lancer une app sur la télé, pour l'app qui le demande (`Tele.swift`) ; pour les autres, rien n'est branché.
     private let tele = Tele()
+    /// Garder l'écran allumé quand la page le demande (`Ecran.swift`) — une recette qu'on suit en cuisinant.
+    private let ecran = Ecran()
 
     init(depart: URL) {
         self.depart = depart
@@ -55,6 +57,7 @@ final class CoquilleController: UIViewController, WKNavigationDelegate, WKUIDele
         vue = Site.vue(delegue: self)
         vue.allowsBackForwardNavigationGestures = true
         if Tele.active { tele.brancher(vue, site: depart.host) }
+        ecran.brancher(vue, site: depart.host)
         let rafraichir = UIRefreshControl()
         rafraichir.addTarget(self, action: #selector(recharger(_:)), for: .valueChanged)
         vue.scrollView.refreshControl = rafraichir
@@ -139,8 +142,14 @@ final class CoquilleController: UIViewController, WKNavigationDelegate, WKUIDele
         return nil
     }
 
+    /// Une autre page s'ouvre : l'écran gardé allumé par la précédente (`Ecran.swift`) rend la veille.
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        Ecran.relacher()
+    }
+
     /// iOS a fermé la page pour libérer de la mémoire : on la rouvre plutôt que de laisser un écran blanc.
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        Ecran.relacher()
         webView.reload()
     }
 

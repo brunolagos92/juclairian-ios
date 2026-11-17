@@ -11,7 +11,7 @@ sur le site est dans l'app aussitôt ; ce dépôt ne change que quand l'envelopp
 | Où | Quoi |
 |---|---|
 | `project.yml` | Le projet, décrit pour **XcodeGen**. Le `.xcodeproj` est généré, jamais commité. |
-| `Commun/Coquille` | L'app : une vue web sur `JuclairianDepart` (Info.plist), liens externes dehors, dialogues du site. |
+| `Commun/Coquille` | L'app : une vue web sur `JuclairianDepart` (Info.plist), liens externes dehors, dialogues du site ; le canal **`juclairianEcran`** qui garde l'écran allumé à la demande de la page (`Ecran.swift`). |
 | `Commun/Partage` | L'extension de partage : ouvre `JuclairianPartage` (Info.plist), `{url}` = le lien partagé. Elle pose le canal **`juclairianPartage`** : le site y voit qu'il est dans la feuille (il retire son menu) et y envoie `{ fini: true, texte }` quand tout est écrit — la fenêtre le montre, puis se ferme ; ou `{ titre: true }` pour DEMANDER le titre de la page partagée, que la fenêtre lit depuis le téléphone (Amazon refuse sa page aux serveurs, pas à un iPhone) et rend dans `window.juclairianTitrePartage`. `{texte}` dans l'adresse reçoit le texte joint au lien, sans ses adresses. Contrat avec le site : `nav.html` (`partageFini`) et `orla-lectures.html` (`titreParLApp`) dans `juclairian`. |
 | `Commun/Web` | Ce que les deux partagent. ⚠️ Rien qui appelle `UIApplication.shared` : interdit dans une extension. |
 | `Apps/OrlaWidgets` | Les **widgets** d'Orla (ci-dessous). |
@@ -83,6 +83,19 @@ fonctionne pas », Bruno) : la coquille essaie plusieurs fois pendant 40 s et te
 télé « Activer via Wi-Fi »). La forme diffusée à tout le réseau demande un droit accordé par Apple
 (`com.apple.developer.networking.multicast`) : non demandé à ce jour.
 ⚠️ Écrit sans télé ni Mac : le protocole est recopié d'aiowebostv 1.0.2, la mise au point se fait avec Bruno.
+
+## Garder l'écran allumé (toutes les apps, 17/11/2026)
+
+« C'est possible de bloquer la mise en veille de l'iPhone qui regarde une recette ? Avec bouton sur la recette
+commencer/finir » (Bruno, qui cuisine avec l'app Orla). Le verrou d'écran du web (`navigator.wakeLock`) n'est pas
+sûr dans une vue web d'app ; iOS a un réglage fait pour ça, `UIApplication.shared.isIdleTimerDisabled`
+(`Commun/Coquille/Ecran.swift`). La coquille ne décide rien : **le contrat** est en tête d'`Ecran.swift` — la page
+envoie `{ allume: true }` ou `{ allume: false }` sur le canal **`juclairianEcran`** (une page du site, cadre
+principal seulement). ⚠️ **La veille revient d'elle-même** à chaque nouvelle page de la vue (`didCommit` →
+`Ecran.relacher`), et quand iOS a fermé la page : une page partie sans dire « fini » ne laisse pas l'iPhone allumé.
+Toutes les apps ont le canal (rien à déclarer dans l'Info.plist) ; seule une page qui le demande s'en sert — à ce jour
+le bouton « Commencer · Finir » d'une recette (`juclairian`, `src/orla-recettes.html`), qui prend le verrou du
+navigateur hors de l'app.
 
 ## Les notifications (Electra, 28/10/2026)
 
