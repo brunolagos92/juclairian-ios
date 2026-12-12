@@ -58,6 +58,8 @@ final class CoquilleController: UIViewController, WKNavigationDelegate, WKUIDele
         vue.allowsBackForwardNavigationGestures = true
         if Tele.active { tele.brancher(vue, site: depart.host) }
         ecran.brancher(vue, site: depart.host)
+        // La connexion unique : le trousseau partagé des apps Juclairian (`Commun/Web/Identifiants.swift`).
+        Identifiants.brancher(vue, site: depart.host)
         let rafraichir = UIRefreshControl()
         rafraichir.addTarget(self, action: #selector(recharger(_:)), for: .valueChanged)
         vue.scrollView.refreshControl = rafraichir

@@ -44,6 +44,9 @@ targets:
       path: Plists/Orla.entitlements
       properties:
         aps-environment: production
+        # La connexion unique (`Commun/Web/Identifiants.swift`) : le trousseau partagé des apps Juclairian.
+        keychain-access-groups:
+          - $(DEVELOPMENT_TEAM).com.juclairian.identifiants
     info:
       path: Plists/Orla-Info.plist
       properties:
@@ -52,6 +55,8 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         # L'adresse que la coquille ouvre. Tout le reste de l'app vient du site.
         JuclairianDepart: https://juclairian.com/orla/
+        # Le groupe du trousseau où vit la connexion unique — le même pour toutes les apps et leurs extensions.
+        JuclairianTrousseau: $(DEVELOPMENT_TEAM).com.juclairian.identifiants
         JuclairianNotifications: true
         # Le schéma que touchent ses widgets (OrlaWidgets) : juclairian-orla://juclairian.com/orla/repas/ ouvre
         # l'app sur https://juclairian.com/orla/repas/ (`Coquille.swift`, `ouvrir`).
@@ -93,6 +98,11 @@ targets:
           CODE_SIGN_STYLE: Manual
           CODE_SIGN_IDENTITY: Apple Distribution
           PROVISIONING_PROFILE_SPECIFIER: match AppStore com.juclairian.orla.partage
+    entitlements:
+      path: Plists/OrlaPartage.entitlements
+      properties:
+        keychain-access-groups:
+          - $(DEVELOPMENT_TEAM).com.juclairian.identifiants
     info:
       path: Plists/OrlaPartage-Info.plist
       properties:
@@ -102,6 +112,7 @@ targets:
         # La page d'Orla qui reçoit le partage ; {url} est remplacé par le lien partagé, {texte} par le
         # texte qui l'accompagne (le titre, souvent — un livre Amazon).
         JuclairianPartage: https://juclairian.com/orla/ajouter-lieu/?url={url}&texte={texte}
+        JuclairianTrousseau: $(DEVELOPMENT_TEAM).com.juclairian.identifiants
         NSExtension:
           NSExtensionPointIdentifier: com.apple.share-services
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).PartageController
@@ -160,6 +171,9 @@ targets:
       path: Plists/Vela.entitlements
       properties:
         aps-environment: production
+        # La connexion unique (`Commun/Web/Identifiants.swift`) : le trousseau partagé des apps Juclairian.
+        keychain-access-groups:
+          - $(DEVELOPMENT_TEAM).com.juclairian.identifiants
     info:
       path: Plists/Vela-Info.plist
       properties:
@@ -168,6 +182,8 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         # L'adresse que la coquille ouvre : la liste des voyages (« / » y renvoie de toute façon).
         JuclairianDepart: https://juclairian.com/voyages/
+        # Le groupe du trousseau où vit la connexion unique — le même pour toutes les apps et leurs extensions.
+        JuclairianTrousseau: $(DEVELOPMENT_TEAM).com.juclairian.identifiants
         JuclairianNotifications: true
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
@@ -201,6 +217,11 @@ targets:
           CODE_SIGN_STYLE: Manual
           CODE_SIGN_IDENTITY: Apple Distribution
           PROVISIONING_PROFILE_SPECIFIER: match AppStore com.juclairian.vela.partage
+    entitlements:
+      path: Plists/VelaPartage.entitlements
+      properties:
+        keychain-access-groups:
+          - $(DEVELOPMENT_TEAM).com.juclairian.identifiants
     info:
       path: Plists/VelaPartage-Info.plist
       properties:
@@ -209,6 +230,7 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         # La page de Vela qui reçoit un lieu Google Maps : choisir le voyage, puis la Réserve ou la journée.
         JuclairianPartage: https://juclairian.com/ajouter-lieu/?url={url}&texte={texte}
+        JuclairianTrousseau: $(DEVELOPMENT_TEAM).com.juclairian.identifiants
         NSExtension:
           NSExtensionPointIdentifier: com.apple.share-services
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).PartageController
@@ -240,6 +262,9 @@ targets:
       path: Plists/Hora.entitlements
       properties:
         aps-environment: production
+        # La connexion unique (`Commun/Web/Identifiants.swift`) : le trousseau partagé des apps Juclairian.
+        keychain-access-groups:
+          - $(DEVELOPMENT_TEAM).com.juclairian.identifiants
     info:
       path: Plists/Hora-Info.plist
       properties:
@@ -248,6 +273,8 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         # L'adresse que la coquille ouvre : les échéances. Ni photo ni position : aucune page de Hora n'en demande.
         JuclairianDepart: https://juclairian.com/echeances/
+        # Le groupe du trousseau où vit la connexion unique — le même pour toutes les apps et leurs extensions.
+        JuclairianTrousseau: $(DEVELOPMENT_TEAM).com.juclairian.identifiants
         JuclairianNotifications: true
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
@@ -286,6 +313,9 @@ targets:
       path: Plists/Imago.entitlements
       properties:
         aps-environment: production
+        # La connexion unique (`Commun/Web/Identifiants.swift`) : le trousseau partagé des apps Juclairian.
+        keychain-access-groups:
+          - $(DEVELOPMENT_TEAM).com.juclairian.identifiants
     info:
       path: Plists/Imago-Info.plist
       properties:
@@ -294,6 +324,8 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         # L'adresse que la coquille ouvre : les albums.
         JuclairianDepart: https://juclairian.com/photos/
+        # Le groupe du trousseau où vit la connexion unique — le même pour toutes les apps et leurs extensions.
+        JuclairianTrousseau: $(DEVELOPMENT_TEAM).com.juclairian.identifiants
         JuclairianNotifications: true
         # Le schéma que touche son widget (ImagoWidgets) : juclairian-imago://juclairian.com/photos/?lancer=tele ouvre
         # l'app sur https://juclairian.com/photos/?lancer=tele (`Coquille.swift`, `ouvrir`), et la page lance la télé.
@@ -377,6 +409,9 @@ targets:
       path: Plists/Numeria.entitlements
       properties:
         aps-environment: production
+        # La connexion unique (`Commun/Web/Identifiants.swift`) : le trousseau partagé des apps Juclairian.
+        keychain-access-groups:
+          - $(DEVELOPMENT_TEAM).com.juclairian.identifiants
     info:
       path: Plists/Numeria-Info.plist
       properties:
@@ -384,6 +419,8 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         JuclairianDepart: https://numeria.juclairian.com/
+        # Le groupe du trousseau où vit la connexion unique — le même pour toutes les apps et leurs extensions.
+        JuclairianTrousseau: $(DEVELOPMENT_TEAM).com.juclairian.identifiants
         JuclairianNotifications: true
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:

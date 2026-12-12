@@ -13,7 +13,7 @@ sur le site est dans l'app aussitôt ; ce dépôt ne change que quand l'envelopp
 | `project.yml` | Le projet, décrit pour **XcodeGen**. Le `.xcodeproj` est généré, jamais commité. |
 | `Commun/Coquille` | L'app : une vue web sur `JuclairianDepart` (Info.plist), liens externes dehors, dialogues du site ; le canal **`juclairianEcran`** qui garde l'écran allumé à la demande de la page (`Ecran.swift`). |
 | `Commun/Partage` | L'extension de partage : ouvre `JuclairianPartage` (Info.plist), `{url}` = le lien partagé. Elle pose le canal **`juclairianPartage`** : le site y voit qu'il est dans la feuille (il retire son menu) et y envoie `{ fini: true, texte }` quand tout est écrit — la fenêtre le montre, puis se ferme ; ou `{ titre: true }` pour DEMANDER le titre de la page partagée, que la fenêtre lit depuis le téléphone (Amazon refuse sa page aux serveurs, pas à un iPhone) et rend dans `window.juclairianTitrePartage`. `{texte}` dans l'adresse reçoit le texte joint au lien, sans ses adresses. Contrat avec le site : `nav.html` (`partageFini`) et `orla-lectures.html` (`titreParLApp`) dans `juclairian`. |
-| `Commun/Web` | Ce que les deux partagent. ⚠️ Rien qui appelle `UIApplication.shared` : interdit dans une extension. |
+| `Commun/Web` | Ce que les deux partagent — dont la connexion unique (`Identifiants.swift`, canal **`juclairianIdentifiants`**). ⚠️ Rien qui appelle `UIApplication.shared` : interdit dans une extension. |
 | `Apps/OrlaWidgets` | Les **widgets** d'Orla (ci-dessous). |
 | `Apps/<App>` | Ce qui est propre à une app : son icône (1024 px, **sans canal alpha** — App Store refuse). Ses réglages (adresses, permissions) sont dans `project.yml` ; les `Info.plist` en sont générés dans `Plists/`, jamais commités. |
 | `.github/workflows/construire.yml` | Compile à chaque push ; signe et envoie dans TestFlight si la clé d'API est posée. |
@@ -97,6 +97,25 @@ Toutes les apps ont le canal (rien à déclarer dans l'Info.plist) ; seule une p
 le bouton « Commencer · Finir » d'une recette (`juclairian`, `src/orla-recettes.html`), qui prend le verrou du
 navigateur hors de l'app.
 
+## Une seule connexion pour toutes les apps (12/12/2026)
+
+« Je voudrais un SSO sur les apps parce que ça me redemande le mot de passe à chacune », puis « Si je suis connecté à
+n'importe quelle app ça vaut connexion pour les autres » (Bruno). Chaque app et chaque extension a **sa** mémoire web :
+la session ouverte dans Hora n'existait pas pour Orla, ouverte 44 secondes plus tard sur le même iPad. Ce qu'elles
+partagent : un groupe du **trousseau**, `$(DEVELOPMENT_TEAM).com.juclairian.identifiants` — le droit
+`keychain-access-groups` de la cible, et la même valeur dans la clé `JuclairianTrousseau` de son Info.plist
+(`project.yml`). Les profils App Store de l'équipe permettent `DKUFT47Y46.*` : aucune capacité à déclarer chez Apple.
+
+`Commun/Web/Identifiants.swift` (app et extension) pose le canal **`juclairianIdentifiants`**, avec réponse
+(`WKScriptMessageHandlerWithReply` : `postMessage` rend une promesse). **Le contrat** est en tête du fichier : la page
+de connexion du site (`juclairian`, `src/connexion.html`) y **range** l'adresse et le mot de passe après une connexion
+réussie, les **demande** quand elle n'a pas de session, les fait **oublier** sur un refus de la base ou « Me
+déconnecter ». Seule une page du site de l'app, en HTTPS, dans le cadre principal, est entendue. Les identifiants et
+pas la session : la base change la clé de renouvellement à chaque usage, deux apps sur une même session se
+périmeraient l'une l'autre. L'élément est **synchronisé** par le trousseau iCloud : un appareil connecté vaut pour
+les autres du même compte Apple. Une app sans la clé `JuclairianTrousseau` (Electra, qui n'a pas ce compte) n'a pas
+le canal. **Une app de plus** = le droit et la clé, comme les autres.
+
 ## Les notifications (Electra, 28/10/2026)
 
 « Je veux juste les notifs » (Bruno), pour Electra d'abord ; puis « la possibilité pour toutes les apps. Après
@@ -156,7 +175,7 @@ d'autre. Toucher une notification ouvre l'app, rien de plus (« pourquoi faire ?
   interne. Le lui rappeler une fois qu'il a dit « fait » suppose qu'il ne l'a pas fait (« évidemment
   c'est fait. Pourquoi toujours supposer ce genre de choses ? », 28/10/2026). On ne lui dit que ce
   qu'on ne peut pas faire soi-même, une fois.
-- **La session de l'extension est la sienne** : on s'y connecte une fois, au premier partage ; la page
-  de connexion du site la reprend seule ensuite. Partager la session de l'app viendra si ça gêne.
+- **La session de l'extension est la sienne**, comme celle de chaque app — mais une autre app connectée suffit
+  depuis le 12/12/2026 : voir « Une seule connexion pour toutes les apps ».
 - Le reste de la doctrine (proposer avant de faire, ne pas supposer, mesurer) est celle des autres
   dépôts : `juclairian-app/AGENTS.md`, `juclairian/CLAUDE.md`.

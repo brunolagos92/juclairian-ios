@@ -8,8 +8,9 @@ import UniformTypeIdentifiers
 /// L'adresse est la clé `JuclairianPartage` de son Info.plist, où `{url}` reçoit le lien partagé et
 /// `{texte}` le texte qui l'accompagne (sans ses adresses) — il porte souvent le titre de ce qu'on partage.
 ///
-/// La session est celle de cette fenêtre : on s'y connecte une fois, au premier partage, et la page
-/// de connexion la reprend seule ensuite (le cookie expire, le jeton de renouvellement reste).
+/// La session est celle de cette fenêtre — mais une autre app Juclairian connectée suffit : la page de connexion
+/// reprend les identifiants du trousseau partagé (`Identifiants.swift`), et la session ensuite (le cookie expire,
+/// le jeton de renouvellement reste).
 ///
 /// ⚠️ LE CANAL `juclairianPartage` est le contrat avec le site. Sa seule présence dit à la page
 /// qu'elle est dans la feuille de partage (le site y retire son menu) ; quand tout est écrit, elle y
@@ -37,6 +38,8 @@ final class PartageController: UIViewController, WKNavigationDelegate, WKUIDeleg
         vue = Site.vue(delegue: self)
         vue.translatesAutoresizingMaskIntoConstraints = false
         vue.configuration.userContentController.add(Canal(self), name: Self.canal)
+        // La connexion unique : une autre app connectée suffit (`Commun/Web/Identifiants.swift`).
+        Identifiants.brancher(vue, site: Identifiants.hote(Site.reglage("JuclairianPartage")))
 
         view.addSubview(barre)
         view.addSubview(vue)
