@@ -21,6 +21,12 @@ enum Site {
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .default()
         configuration.allowsInlineMediaPlayback = true
+        // ⚠️ LE SERVICE WORKER DU SITE (ouvrir sans réseau) : une vue web d'app n'en a un que sur les domaines que son
+        // Info.plist déclare dans `WKAppBoundDomains` (Kaba, la liste au magasin — 12/12/2026). L'app qui les déclare
+        // ne navigue que sur eux ; les autres apps n'en déclarent pas, rien ne change pour elles.
+        if Bundle.main.object(forInfoDictionaryKey: "WKAppBoundDomains") != nil {
+            configuration.limitsNavigationsToAppBoundDomains = true
+        }
         let vue = WKWebView(frame: .zero, configuration: configuration)
         vue.navigationDelegate = delegue
         vue.uiDelegate = delegue

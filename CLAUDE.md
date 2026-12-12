@@ -32,6 +32,8 @@ envoie les autres et dit laquelle attend. Rien dans `Commun/` ne doit nommer une
 extension : aucune page de Hora ne reçoit un lien ; ni photo ni position, donc aucune phrase de permission)
 **Imago** (`/photos/`, la photothèque — 11/11/2026 ; sans extension : celle d'ici ne reçoit que des liens, pas
 des photos ; une phrase de permission pour l'appareil photo, que le sélecteur d'iOS propose au dépôt ; icône : `iconeImago`)
+**Kaba** (`/courses/`, les courses — 12/12/2026 ; sans extension, ni photo ni position ; icône : `iconeKaba`, son alpha
+ôté ; seule à déclarer ses domaines, pour s'ouvrir sans réseau : « Kaba hors réseau » ci-dessous)
 et **Numeria** (`https://numeria.juclairian.com/`, son propre site, dépôt `juclairian-app` ; sans extension ;
 son import CSV passe par le sélecteur de fichiers, sans appareil photo) et **Electra**
 (`http://100.112.244.82:8321/` — elle ne tourne que sur le Mac de Bruno, que l'iPhone joint par **Tailscale** ;
@@ -115,6 +117,18 @@ pas la session : la base change la clé de renouvellement à chaque usage, deux 
 périmeraient l'une l'autre. L'élément est **synchronisé** par le trousseau iCloud : un appareil connecté vaut pour
 les autres du même compte Apple. Une app sans la clé `JuclairianTrousseau` (Electra, qui n'a pas ce compte) n'a pas
 le canal. **Une app de plus** = le droit et la clé, comme les autres.
+
+## Kaba hors réseau (12/12/2026)
+
+« Fais une app Kaba » (Bruno), après la connexion unique : l'icône Safari de Kaba n'avait pas accès au trousseau. Mais
+Kaba sert **au magasin**, où le réseau manque : sur Safari, la page s'ouvre sans réseau par le **service worker** du
+site (`juclairian`, `courses.md`, « Hors réseau »). Une vue web d'app **n'a pas de service worker**, sauf sur les
+domaines que son Info.plist déclare dans **`WKAppBoundDomains`** (au plus 10) — et la coquille, qui demande la page
+d'ouverture au site sans cache, n'aurait rien eu à montrer. Kaba déclare donc `juclairian.com` et la base ;
+`Site.vue` (`Commun/Web/Dialogues.swift`) pose alors `limitsNavigationsToAppBoundDomains` : la vue ne navigue que sur
+eux, le reste s'ouvre dehors comme partout. Le service worker sert la page **réseau d'abord** : en ligne, la livraison
+du jour arrive toujours. ⚠️ Écrit sans appareil : la preuve est l'app ouverte **en mode avion**, après une première
+ouverture en ligne (qui installe le service worker). Les autres apps ne déclarent rien : rien ne change pour elles.
 
 ## Les notifications (Electra, 28/10/2026)
 
