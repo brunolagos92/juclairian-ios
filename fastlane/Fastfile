@@ -26,6 +26,9 @@ APPS = {
   "Electra" => ["com.juclairian.electra"],
 }
 IDS = APPS.values.flatten
+# Les apps à construire et envoyer : toutes, sauf quand la relance à la main en nomme (`apps`, construire.yml) — une app
+# neuve part seule une fois sa fiche créée, sans renvoyer aux autres une version identique (12/12/2026).
+VISEES = ENV.fetch("APPS_VISEES", "").split(/[\s,]+/).reject(&:empty?)
 
 # Les capacités qu'une app porte chez Apple, et le droit que son profil doit alors contenir. ⚠️ Déclarer une
 # capacité rend « invalides » les profils de l'identifiant : match les recrée (il les voit invalides) ; on
@@ -96,8 +99,10 @@ platform :ios do
 
     # ⚠️ CHAQUE APP POUR ELLE-MÊME : une fiche App Store Connect qui manque (une app neuve) n'empêche pas les
     # autres de partir. On construit tout, on envoie ce qui a sa fiche, et l'on DIT à la fin ce qui attend.
+    inconnues = VISEES - APPS.keys
+    UI.user_error!("App inconnue : #{inconnues.join(', ')} (les apps : #{APPS.keys.join(', ')})") unless inconnues.empty?
     sans_fiche = []
-    APPS.each do |schema, ids|
+    (VISEES.empty? ? APPS : APPS.slice(*VISEES)).each do |schema, ids|
       build_app(
         project: "Juclairian.xcodeproj",
         scheme: schema,

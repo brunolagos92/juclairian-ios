@@ -16,7 +16,7 @@ sur le site est dans l'app aussitôt ; ce dépôt ne change que quand l'envelopp
 | `Commun/Web` | Ce que les deux partagent — dont la connexion unique (`Identifiants.swift`, canal **`juclairianIdentifiants`**). ⚠️ Rien qui appelle `UIApplication.shared` : interdit dans une extension. |
 | `Apps/OrlaWidgets` | Les **widgets** d'Orla (ci-dessous). |
 | `Apps/<App>` | Ce qui est propre à une app : son icône (1024 px, **sans canal alpha** — App Store refuse). Ses réglages (adresses, permissions) sont dans `project.yml` ; les `Info.plist` en sont générés dans `Plists/`, jamais commités. |
-| `.github/workflows/construire.yml` | Compile à chaque push ; signe et envoie dans TestFlight si la clé d'API est posée. |
+| `.github/workflows/construire.yml` | Compile à chaque push ; signe et envoie dans TestFlight si la clé d'API est posée. À la main, le champ « apps » n'en vise que certaines (vide : toutes). |
 | `.github/workflows/diagnostic.yml` | À la main seulement : construit Orla (Release, simulateur), lit le paquet de son extension de widgets, l'installe dans un simulateur et rend ce qu'iOS en voit (inscription, journal, plantages). Ne signe ni n'envoie rien. |
 | `fastlane/Fastfile` | La signature et l'envoi. `match` crée une fois le certificat de distribution et les profils App Store, et les garde **chiffrés dans la branche `signature`** — jamais à la main, jamais fusionnée dans `main`. |
 
@@ -25,7 +25,11 @@ icône (1024 px, RGB sans alpha — tirée de celle du site, `scripts/suivi.mjs`
 dans `APPS` du `Fastfile`, son schéma dans l'étape « Compiler » de `construire.yml` — et **sa fiche App
 Store Connect créée à la main par Bruno** (Apps → + → Nouvelle app, nom « <App> Juclairian », identifiant
 `com.juclairian.<app>`), une fois que la construction a déclaré l'identifiant. D'ici là, la construction
-envoie les autres et dit laquelle attend. Rien dans `Commun/` ne doit nommer une app.
+envoie les autres et dit laquelle attend. La fiche créée, on relance **en ne visant qu'elle** (Actions → Construire →
+Run workflow, champ « apps » : `Kaba` ; ou `gh api repos/brunolagos92/juclairian-ios/actions/workflows/construire.yml/dispatches
+-f ref=main -f 'inputs[apps]=Kaba'`) : les autres ne reçoivent pas une version identique (« Il va y avoir 37 pour
+chaque ? », Bruno, 12/12/2026). ⚠️ Un push qui ne change que la construction peut porter `[skip ci]` dans son
+message : sans lui, il renvoie toutes les apps ; la relance visée qui suit le met à l'épreuve. Rien dans `Commun/` ne doit nommer une app.
 
 **Les apps** : **Orla** (`/orla/`, partage → `/orla/ajouter-lieu/`, et ses widgets), **Vela** (`/voyages/`, partage →
 `/ajouter-lieu/`, le choix du voyage puis de la Réserve ou de la journée), **Hora** (`/echeances/`, sans

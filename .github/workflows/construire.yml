@@ -20,7 +20,14 @@ on:
   push:
     branches: [main]
     paths-ignore: ["**.md"]
+  # ⚠️ À LA MAIN, on peut VISER des apps (12/12/2026 — « Il va y avoir 37 pour chaque ? », Bruno) : une app neuve dont
+  # la fiche vient d'être créée part seule, sans renvoyer aux autres une version identique. Vide : toutes.
   workflow_dispatch:
+    inputs:
+      apps:
+        description: "Les apps à construire et envoyer, séparées par des espaces (« Kaba », « Orla Vela ») — vide : toutes"
+        required: false
+        default: ""
   # ⚠️ Une version TestFlight EXPIRE au bout de 90 jours : sans push pendant trois mois, l'app ne
   # s'ouvrirait plus. Une reconstruction le 1er des mois impairs garde toujours une version vivante.
   schedule:
@@ -40,6 +47,8 @@ jobs:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
       ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      # Vide pour un push ou la reconstruction programmée : toutes les apps. Lue par l'étape « Compiler » et le Fastfile.
+      APPS_VISEES: ${{ inputs.apps }}
     steps:
       - uses: actions/checkout@v5
 
@@ -51,7 +60,12 @@ jobs:
       - name: Compiler (simulateur, sans signature)
         run: |
           set -o pipefail
-          for app in Orla Vela Hora Imago Kaba Numeria Electra; do
+          TOUTES="Orla Vela Hora Imago Kaba Numeria Electra"
+          LISTE=$(printf '%s' "${APPS_VISEES:-$TOUTES}" | tr ',' ' ')
+          for app in $LISTE; do
+            case " $TOUTES " in *" $app "*) ;; *) echo "::error::App inconnue : « $app » (les apps : $TOUTES)"; exit 1;; esac
+          done
+          for app in $LISTE; do
             xcodebuild -project Juclairian.xcodeproj -scheme "$app" \
               -destination 'generic/platform=iOS Simulator' \
               CODE_SIGNING_ALLOWED=NO build | tail -n 20
