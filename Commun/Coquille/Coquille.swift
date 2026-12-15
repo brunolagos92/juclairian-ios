@@ -46,6 +46,8 @@ final class CoquilleController: UIViewController, WKNavigationDelegate, WKUIDele
     private let tele = Tele()
     /// Garder l'écran allumé quand la page le demande (`Ecran.swift`) — une recette qu'on suit en cuisinant.
     private let ecran = Ecran()
+    /// Passer la main à une autre app Juclairian quand la page le demande (`Apps.swift`) — une ligne de Vela dans Hora.
+    private let apps = Apps()
 
     init(depart: URL) {
         self.depart = depart
@@ -58,6 +60,7 @@ final class CoquilleController: UIViewController, WKNavigationDelegate, WKUIDele
         vue.allowsBackForwardNavigationGestures = true
         if Tele.active { tele.brancher(vue, site: depart.host) }
         ecran.brancher(vue, site: depart.host)
+        apps.brancher(vue, site: depart.host)
         // La connexion unique : le trousseau partagé des apps Juclairian (`Commun/Web/Identifiants.swift`).
         Identifiants.brancher(vue, site: depart.host)
         let rafraichir = UIRefreshControl()

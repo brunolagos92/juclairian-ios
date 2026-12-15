@@ -11,7 +11,7 @@ sur le site est dans l'app aussitôt ; ce dépôt ne change que quand l'envelopp
 | Où | Quoi |
 |---|---|
 | `project.yml` | Le projet, décrit pour **XcodeGen**. Le `.xcodeproj` est généré, jamais commité. |
-| `Commun/Coquille` | L'app : une vue web sur `JuclairianDepart` (Info.plist), liens externes dehors, dialogues du site ; le canal **`juclairianEcran`** qui garde l'écran allumé à la demande de la page (`Ecran.swift`). |
+| `Commun/Coquille` | L'app : une vue web sur `JuclairianDepart` (Info.plist), liens externes dehors, dialogues du site ; le canal **`juclairianEcran`** qui garde l'écran allumé à la demande de la page (`Ecran.swift`) ; le canal **`juclairianApp`** qui passe la main à une autre app (`Apps.swift`). |
 | `Commun/Partage` | L'extension de partage : ouvre `JuclairianPartage` (Info.plist), `{url}` = le lien partagé. Elle pose le canal **`juclairianPartage`** : le site y voit qu'il est dans la feuille (il retire son menu) et y envoie `{ fini: true, texte }` quand tout est écrit — la fenêtre le montre, puis se ferme ; ou `{ titre: true }` pour DEMANDER le titre de la page partagée, que la fenêtre lit depuis le téléphone (Amazon refuse sa page aux serveurs, pas à un iPhone) et rend dans `window.juclairianTitrePartage`. `{texte}` dans l'adresse reçoit le texte joint au lien, sans ses adresses. Contrat avec le site : `nav.html` (`partageFini`) et `orla-lectures.html` (`titreParLApp`) dans `juclairian`. |
 | `Commun/Web` | Ce que les deux partagent — dont la connexion unique (`Identifiants.swift`, canal **`juclairianIdentifiants`**). ⚠️ Rien qui appelle `UIApplication.shared` : interdit dans une extension. |
 | `Apps/OrlaWidgets` | Les **widgets** d'Orla (ci-dessous). |
@@ -102,6 +102,18 @@ principal seulement). ⚠️ **La veille revient d'elle-même** à chaque nouvel
 Toutes les apps ont le canal (rien à déclarer dans l'Info.plist) ; seule une page qui le demande s'en sert — à ce jour
 le bouton « Commencer · Finir » d'une recette (`juclairian`, `src/orla-recettes.html`), qui prend le verrou du
 navigateur hors de l'app.
+
+## Passer la main à une autre app (toutes les apps, 15/12/2026)
+
+« Il faudrait aussi pouvoir accéder directement à l'item dans Vela » (Bruno, depuis Hora), qui a choisi que la ligne
+s'ouvre **dans l'app Vela**. Le canal **`juclairianApp`** (`Commun/Coquille/Apps.swift`, le contrat en tête) : la
+page envoie `{ app: "vela", chemin: "/voyages/…" }` (une page du site, cadre principal ; l'app en minuscules, le chemin
+du même site) ; la coquille ouvre `juclairian-<app>://<domaine><chemin>`, que l'app visée sert comme un widget
+(`ouvrir`). ⚠️ **Si iOS ne trouve pas l'app** (pas installée, ou construite avant son schéma), la page s'ouvre **ici**,
+dans la vue : le toucher n'est jamais sans effet. La page garde un lien ordinaire du site : hors de l'app, ou dans une
+app d'avant le canal, il ouvre la page là où l'on est. **Vela déclare `juclairian-vela`** (`project.yml`). À ce jour,
+seule Hora s'en sert (`juclairian`, `src/echeances.html`, `lienVela`) ; une app de plus à viser = son schéma dans
+`project.yml`.
 
 ## Une seule connexion pour toutes les apps (12/12/2026)
 

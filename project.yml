@@ -185,6 +185,13 @@ targets:
         # Le groupe du trousseau où vit la connexion unique — le même pour toutes les apps et leurs extensions.
         JuclairianTrousseau: $(DEVELOPMENT_TEAM).com.juclairian.identifiants
         JuclairianNotifications: true
+        # Le schéma par lequel une autre app lui passe la main (`Apps.swift`) : une ligne de Vela touchée dans Hora,
+        # juclairian-vela://juclairian.com/voyages/<voyage>/?regler=<ligne>, ouvre l'app sur la page au même chemin
+        # (`Coquille.swift`, `ouvrir`) — et la page va sur l'item.
+        CFBundleURLTypes:
+          - CFBundleURLName: com.juclairian.vela
+            CFBundleURLSchemes:
+              - juclairian-vela
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
