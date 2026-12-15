@@ -191,8 +191,13 @@ d'autre. Toucher une notification ouvre l'app, rien de plus (« pourquoi faire ?
   Release dans `project.yml`. Le mot de passe de `signature` est tiré de la clé d'API : changer de
   clé = supprimer la branche, la construction suivante recrée tout.
 - **Ce qui a fait passer le premier envoi** (Orla, build 10, 27/10/2026 — dix essais) :
-  - **Xcode 26 obligatoire** : Apple refuse tout envoi construit avec un SDK plus ancien. D'où
-    `runs-on: macos-26` ; macos-15 donnait Xcode 16.4 (essai 9, signé puis rejeté).
+  - **Le SDK de l'année obligatoire** : Apple refuse tout envoi construit avec un SDK plus ancien. D'où
+    `runs-on: macos-26` à l'époque ; macos-15 donnait Xcode 16.4 (essai 9, signé puis rejeté). ⚠️ **Depuis le
+    15/12/2026, `runs-on: xcode-27`** : Apple prévient sur chaque envoi (ITMS-90725, « Starting April 2027 … must
+    be built with the iOS 27 SDK or later ») — un avertissement, l'envoi passe, mais en avril il bloquera. L'image
+    `macos-26` de GitHub s'arrête à Xcode 26.6 ; Xcode 27 est servi sur son image à part, **`xcode-27`** (macOS 27,
+    mêmes outils). À l'automne suivant, même geste : lire les mails d'App Store Connect sur le build, puis la liste
+    des images de GitHub (`actions/runner-images`, son README) pour l'étiquette de l'Xcode suivant.
   - **Les identifiants (bundle ID) doivent exister chez Apple** : le `Fastfile` déclare ceux qui
     manquent. La signature automatique se contentait du joker « XC Wildcard ».
   - **La fiche de l'app dans App Store Connect se crée À LA MAIN**, une fois par app : l'API d'Apple
