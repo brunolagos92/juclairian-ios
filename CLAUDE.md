@@ -37,7 +37,7 @@ extension : aucune page de Hora ne reçoit un lien ; ni photo ni position, donc 
 **Imago** (`/photos/`, la photothèque — 11/11/2026 ; sans extension : celle d'ici ne reçoit que des liens, pas
 des photos ; une phrase de permission pour l'appareil photo, que le sélecteur d'iOS propose au dépôt ; icône : `iconeImago`)
 **Kaba** (`/courses/`, les courses — 12/12/2026 ; sans extension, ni photo ni position ; icône : `iconeKaba`, son alpha
-ôté ; seule à déclarer ses domaines, pour s'ouvrir sans réseau : « Kaba hors réseau » ci-dessous)
+ôté ; elle déclare ses domaines, comme Hora, pour s'ouvrir sans réseau : « Kaba hors réseau » ci-dessous)
 et **Numeria** (`https://numeria.juclairian.com/`, son propre site, dépôt `juclairian-app` ; sans extension ;
 son import CSV passe par le sélecteur de fichiers, sans appareil photo) et **Electra**
 (`http://100.112.244.82:8321/` — elle ne tourne que sur le Mac de Bruno, que l'iPhone joint par **Tailscale** ;
@@ -144,7 +144,10 @@ d'ouverture au site sans cache, n'aurait rien eu à montrer. Kaba déclare donc 
 `Site.vue` (`Commun/Web/Dialogues.swift`) pose alors `limitsNavigationsToAppBoundDomains` : la vue ne navigue que sur
 eux, le reste s'ouvre dehors comme partout. Le service worker sert la page **réseau d'abord** : en ligne, la livraison
 du jour arrive toujours. ⚠️ Écrit sans appareil : la preuve est l'app ouverte **en mode avion**, après une première
-ouverture en ligne (qui installe le service worker). Les autres apps ne déclarent rien : rien ne change pour elles.
+ouverture en ligne (qui installe le service worker). **Hora aussi** depuis le 28/12/2026 (« Hora est
+incroyablement long à charger », Bruno, au Vietnam) : là, le service worker sert la page **depuis l'appareil d'abord**, et
+une livraison du site s'y voit à l'ouverture **suivante** (`juclairian`, `echeances.md`, « L'ouverture : l'appareil
+d'abord »). Les autres apps ne déclarent rien : rien ne change pour elles.
 
 ## Les notifications (Electra, 28/10/2026)
 
@@ -172,7 +175,7 @@ d'autre. Toucher une notification ouvre l'app, rien de plus (« pourquoi faire ?
 
 ## Consignes
 
-- ⚠️ **La page d'ouverture ne vient jamais du cache** (`Coquille.swift`, 11/11/2026 : Imago, une seule page,
+- ⚠️ **La page d'ouverture ne vient jamais du cache** — sauf Hora, que son service worker sert depuis l'appareil (« Kaba hors réseau ») (`Coquille.swift`, 11/11/2026 : Imago, une seule page,
   montrait celle de sa première ouverture trois livraisons plus tard) : `.reloadIgnoringLocalCacheData` au
   lancement, `reloadFromOrigin()` au geste de rafraîchissement. Quand Bruno dit que l'app n'a pas la livraison,
   on lit **les journaux de Netlify** (ce que l'app demande vraiment) avant toute hypothèse.

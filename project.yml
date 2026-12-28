@@ -283,6 +283,11 @@ targets:
         # Le groupe du trousseau où vit la connexion unique — le même pour toutes les apps et leurs extensions.
         JuclairianTrousseau: $(DEVELOPMENT_TEAM).com.juclairian.identifiants
         JuclairianNotifications: true
+        # Les domaines de l'app (au plus 10), comme Kaba : sans eux, pas de service worker, et la page s'attend au réseau à
+        # chaque ouverture (« Hora est incroyablement long à charger », Bruno, 28/12/2026). La vue ne navigue que sur eux.
+        WKAppBoundDomains:
+          - juclairian.com
+          - ogztdvmdhahguyumvdap.supabase.co
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
