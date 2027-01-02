@@ -147,7 +147,11 @@ du jour arrive toujours. ⚠️ Écrit sans appareil : la preuve est l'app ouver
 ouverture en ligne (qui installe le service worker). **Hora aussi** depuis le 28/12/2026 (« Hora est
 incroyablement long à charger », Bruno, au Vietnam) : là, le service worker sert la page **depuis l'appareil d'abord**, et
 une livraison du site s'y voit à l'ouverture **suivante** (`juclairian`, `echeances.md`, « L'ouverture : l'appareil
-d'abord »). Les autres apps ne déclarent rien : rien ne change pour elles.
+d'abord »). **Vela aussi** depuis le 02/01/2027 (« c'est normal que la page Vela se recharge souvent ? », Bruno, au Vietnam : iOS ferme
+la page en arrière-plan, et chaque retour la redemandait au réseau) : la préparation d'un voyage et la liste viennent de l'appareil, le
+journal reste réseau d'abord (`juclairian`, `app.md`, « L'OUVERTURE DE VELA : L'APPAREIL D'ABORD »). La preuve que
+`.reloadIgnoringLocalCacheData` n'écarte pas le service worker : dans les journaux de Netlify du 31/12/2026, Hora redemande sa page **au
+même instant** que ses données — elle était donc déjà affichée. Les autres apps ne déclarent rien : rien ne change pour elles.
 
 ## Les notifications (Electra, 28/10/2026)
 
@@ -175,7 +179,7 @@ d'autre. Toucher une notification ouvre l'app, rien de plus (« pourquoi faire ?
 
 ## Consignes
 
-- ⚠️ **La page d'ouverture ne vient jamais du cache** — sauf Hora, que son service worker sert depuis l'appareil (« Kaba hors réseau ») (`Coquille.swift`, 11/11/2026 : Imago, une seule page,
+- ⚠️ **La page d'ouverture ne vient jamais du cache** — sauf Hora et Vela, que leur service worker sert depuis l'appareil (« Kaba hors réseau ») (`Coquille.swift`, 11/11/2026 : Imago, une seule page,
   montrait celle de sa première ouverture trois livraisons plus tard) : `.reloadIgnoringLocalCacheData` au
   lancement, `reloadFromOrigin()` au geste de rafraîchissement. Quand Bruno dit que l'app n'a pas la livraison,
   on lit **les journaux de Netlify** (ce que l'app demande vraiment) avant toute hypothèse.
